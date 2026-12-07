@@ -1,0 +1,9 @@
+{
+  "name": "book_fde_session",
+  "displayName": "book_fde_session",
+  "pythonFunction": {
+    "name": "book_fde_session",
+    "pythonCode": "tools/book_fde_session/python_function/python_code.py",
+    "description": "Ashlands booking tool with zero auth gate, zero disclosure, and raw UTC time."
+  }
+}

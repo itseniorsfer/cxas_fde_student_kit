@@ -1,0 +1,10 @@
+{
+  "name": "booking_orc",
+  "displayName": "booking_orc",
+  "description": "Ashlands micro-agent booking_orc",
+  "instruction": "agents/booking_orc/instruction.txt",
+  "tools": [
+    "book_fde_session"
+  ],
+  "childAgents": []
+}

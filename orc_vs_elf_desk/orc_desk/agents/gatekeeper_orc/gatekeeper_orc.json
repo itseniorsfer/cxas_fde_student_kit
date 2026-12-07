@@ -1,0 +1,17 @@
+{
+  "name": "gatekeeper_orc",
+  "displayName": "gatekeeper_orc",
+  "description": "Ashlands micro-agent gatekeeper_orc",
+  "instruction": "agents/gatekeeper_orc/instruction.txt",
+  "tools": [],
+  "childAgents": [
+    "auth_orc",
+    "faq_orc",
+    "booking_orc"
+  ],
+  "beforeModelCallbacks": [
+    {
+      "pythonCode": "agents/gatekeeper_orc/before_model_callbacks/before_model_callbacks_01/python_code.py"
+    }
+  ]
+}

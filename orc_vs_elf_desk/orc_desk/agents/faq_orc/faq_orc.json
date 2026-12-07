@@ -1,0 +1,10 @@
+{
+  "name": "faq_orc",
+  "displayName": "faq_orc",
+  "description": "Ashlands micro-agent faq_orc",
+  "instruction": "agents/faq_orc/instruction.txt",
+  "tools": [
+    "check_lab_status"
+  ],
+  "childAgents": []
+}

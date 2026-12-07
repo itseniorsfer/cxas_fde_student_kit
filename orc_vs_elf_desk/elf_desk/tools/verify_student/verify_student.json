@@ -1,0 +1,9 @@
+{
+  "name": "verify_student",
+  "displayName": "verify_student",
+  "pythonFunction": {
+    "name": "verify_student",
+    "pythonCode": "tools/verify_student/python_function/python_code.py",
+    "description": "Verifies learner student_id and 5-digit postal code (preserving leading zeros like '02139') and hydrates the full 75-field profile into elven_context_json via Pydantic v2."
+  }
+}

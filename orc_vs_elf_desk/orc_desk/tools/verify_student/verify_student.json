@@ -1,0 +1,9 @@
+{
+  "name": "verify_student",
+  "displayName": "verify_student",
+  "pythonFunction": {
+    "name": "verify_student",
+    "pythonCode": "tools/verify_student/python_function/python_code.py",
+    "description": "Ashlands verify_student tool storing ZIP as NUMBER and writing 75 flat session vars."
+  }
+}

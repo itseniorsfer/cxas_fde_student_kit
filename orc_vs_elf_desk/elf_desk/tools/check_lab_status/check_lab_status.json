@@ -1,0 +1,9 @@
+{
+  "name": "check_lab_status",
+  "displayName": "check_lab_status",
+  "pythonFunction": {
+    "name": "check_lab_status",
+    "pythonCode": "tools/check_lab_status/python_function/python_code.py",
+    "description": "Anti-IDOR Data Facade that checks the verified learner's lab sandbox status and credits from session state without leaking raw backend secrets."
+  }
+}

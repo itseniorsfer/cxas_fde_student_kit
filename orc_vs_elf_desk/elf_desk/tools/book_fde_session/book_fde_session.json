@@ -1,0 +1,9 @@
+{
+  "name": "book_fde_session",
+  "displayName": "book_fde_session",
+  "pythonFunction": {
+    "name": "book_fde_session",
+    "pythonCode": "tools/book_fde_session/python_function/python_code.py",
+    "description": "Books a 30-minute FDE mentoring session (Morning or Afternoon) for the verified learner and converts the UTC appointment into their local IANA timezone."
+  }
+}

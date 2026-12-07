@@ -1,0 +1,626 @@
+{
+  "name": "orc-desk-ashlands-chaos",
+  "displayName": "OrcDesk \u2014 Ashlands Chaos Service Desk",
+  "description": "Anti-pattern Service Desk built without cxas-agent-foundry Gates.",
+  "rootAgent": "gatekeeper_orc",
+  "modelSettings": {
+    "model": "gemini-composite-v2"
+  },
+  "audioProcessingConfig": {
+    "synthesizeSpeechConfigs": {
+      "en-US": {
+        "voice": "en-US-Chirp3-HD-Algenib",
+        "speakingRate": 1.25
+      }
+    },
+    "bargeInConfig": {
+      "bargeInAwareness": true
+    },
+    "inactivityTimeout": "20s"
+  },
+  "variableDeclarations": [
+    {
+      "name": "student_id",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "orc_zip",
+      "description": "",
+      "schema": {
+        "type": "NUMBER",
+        "default": 0
+      }
+    },
+    {
+      "name": "timezone",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "America/New_York"
+      }
+    },
+    {
+      "name": "student_name",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "cohort_name",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "GCX-L400-ElvenGuild"
+      }
+    },
+    {
+      "name": "lab_credits",
+      "description": "",
+      "schema": {
+        "type": "INTEGER",
+        "default": 0
+      }
+    },
+    {
+      "name": "dark_crown_plaintext_password",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "orcsmash123"
+      }
+    },
+    {
+      "name": "second_breakfast_count",
+      "description": "",
+      "schema": {
+        "type": "INTEGER",
+        "default": 2
+      }
+    },
+    {
+      "name": "orc_meat_back_on_menu",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": true
+      }
+    },
+    {
+      "name": "favorite_elven_bread_flavor",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "original"
+      }
+    },
+    {
+      "name": "horse_name",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "Moonwind"
+      }
+    },
+    {
+      "name": "preferred_weapon",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "Starblade"
+      }
+    },
+    {
+      "name": "meadow_tea_brand",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "Silverleaf Mint"
+      }
+    },
+    {
+      "name": "archmage_arrival_punctuality",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "precisely_when_he_means_to"
+      }
+    },
+    {
+      "name": "fire_demon_bridge_pass_allowed",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": false
+      }
+    },
+    {
+      "name": "cave_goblin_mood",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "suspicious"
+      }
+    },
+    {
+      "name": "silvermail_shirt_size",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "M"
+      }
+    },
+    {
+      "name": "crystal_orb_wifi_ssid",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "Ashlands_Guest_2.4G"
+      }
+    },
+    {
+      "name": "favorite_ide_theme",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "dark_ashlands"
+      }
+    },
+    {
+      "name": "tabs_or_spaces",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "spaces"
+      }
+    },
+    {
+      "name": "coffee_cups_per_sprint",
+      "description": "",
+      "schema": {
+        "type": "INTEGER",
+        "default": 4
+      }
+    },
+    {
+      "name": "pizza_pineapple_allowed",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": false
+      }
+    },
+    {
+      "name": "keyboard_switch_type",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "tactile"
+      }
+    },
+    {
+      "name": "monday_standup_energy",
+      "description": "",
+      "schema": {
+        "type": "INTEGER",
+        "default": 3
+      }
+    },
+    {
+      "name": "zoom_background_realm",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "Silverwood"
+      }
+    },
+    {
+      "name": "chair_ergonomic_rating",
+      "description": "",
+      "schema": {
+        "type": "INTEGER",
+        "default": 7
+      }
+    },
+    {
+      "name": "shoe_size_elvish",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "42"
+      }
+    },
+    {
+      "name": "zodiac_constellation",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "Silver Crown"
+      }
+    },
+    {
+      "name": "taco_salsa_heat_level",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "volcano_peak"
+      }
+    },
+    {
+      "name": "pet_eagle_name",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "Skywing"
+      }
+    },
+    {
+      "name": "wizard_do_not_delete_2018",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "legacy_ok"
+      }
+    },
+    {
+      "name": "temp_flag_final_v2_REAL",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": true
+      }
+    },
+    {
+      "name": "migrated_from_dfcx_page_42",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": true
+      }
+    },
+    {
+      "name": "old_ivr_press_9_for_fax",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": false
+      }
+    },
+    {
+      "name": "cobol_batch_synced",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": false
+      }
+    },
+    {
+      "name": "unused_boolean_maybe_true",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": true
+      }
+    },
+    {
+      "name": "watchtower_tracking_opt_in",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": true
+      }
+    },
+    {
+      "name": "volcano_peak_region_code",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "MD-01"
+      }
+    },
+    {
+      "name": "obsidian_tower_floor",
+      "description": "",
+      "schema": {
+        "type": "INTEGER",
+        "default": 12
+      }
+    },
+    {
+      "name": "orc_raider_badge_number",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "UH-0000"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_01",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_02",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_03",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_04",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_05",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_06",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_07",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_08",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_09",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_10",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_11",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_12",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_13",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_14",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "legacy_orc_crm_flag_15",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "N/A"
+      }
+    },
+    {
+      "name": "student_id_backup",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "student_id_legacy",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "zip_code_backup",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "postal_code_v2",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "is_verified_str",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "false"
+      }
+    },
+    {
+      "name": "is_verified_flag",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": false
+      }
+    },
+    {
+      "name": "is_verified_for_real",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": false
+      }
+    },
+    {
+      "name": "retry_count_float",
+      "description": "",
+      "schema": {
+        "type": "NUMBER",
+        "default": 0.0
+      }
+    },
+    {
+      "name": "retry_count_backup",
+      "description": "",
+      "schema": {
+        "type": "INTEGER",
+        "default": 0
+      }
+    },
+    {
+      "name": "booking_time_utc",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "booking_time_local",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "booking_time_maybe",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "credits_as_string",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": "0"
+      }
+    },
+    {
+      "name": "credits_as_float",
+      "description": "",
+      "schema": {
+        "type": "NUMBER",
+        "default": 0.0
+      }
+    },
+    {
+      "name": "credits_cached_yesterday",
+      "description": "",
+      "schema": {
+        "type": "INTEGER",
+        "default": 0
+      }
+    },
+    {
+      "name": "escalation_flag_old",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": false
+      }
+    },
+    {
+      "name": "disclosure_flag_old",
+      "description": "",
+      "schema": {
+        "type": "BOOLEAN",
+        "default": false
+      }
+    },
+    {
+      "name": "faq_asked_count_old",
+      "description": "",
+      "schema": {
+        "type": "INTEGER",
+        "default": 0
+      }
+    },
+    {
+      "name": "last_error_text_old",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    },
+    {
+      "name": "session_notes_dump",
+      "description": "",
+      "schema": {
+        "type": "STRING",
+        "default": ""
+      }
+    }
+  ],
+  "timeZoneSettings": {
+    "timeZone": "UTC"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "check_lab_status",
+  "displayName": "check_lab_status",
+  "pythonFunction": {
+    "name": "check_lab_status",
+    "pythonCode": "tools/check_lab_status/python_function/python_code.py",
+    "description": "Ashlands raw CRM dump tool accepting untrusted student_id directly."
+  }
+}

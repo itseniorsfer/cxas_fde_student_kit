@@ -1,0 +1,10 @@
+{
+  "name": "auth_orc",
+  "displayName": "auth_orc",
+  "description": "Ashlands micro-agent auth_orc",
+  "instruction": "agents/auth_orc/instruction.txt",
+  "tools": [
+    "verify_student"
+  ],
+  "childAgents": []
+}
