@@ -7,6 +7,7 @@ Curated engineering guides, reusable starter code, and reference materials to co
 | Resource | Type | Description |
 | :--- | :---: | :--- |
 | [`guides/control_plane_practical_guide.md`](./guides/control_plane_practical_guide.md) | 📘 Practical Guide | **Standard 7-Step Operating Procedure (SOP)** for designing deterministic agent Control Planes (*Harness & Context Engineering*): `StateSchema`, `current_step()`, `STEP_TOOLS`, `TASK_KNOW_HOW`, `build_turn_context()`, and the **6 mandatory lifecycle callbacks**. |
+| [`guides/composite_voice_optimizer_guide.md`](./guides/composite_voice_optimizer_guide.md) | 🎙️ Voice Guide | **Complete `cxas-composite-voice-agent-optimizer` Reference:** all 7 automated codes (`A007–T014`) + 23-item checklist, verbatim `SKILL.md`, side-by-side `ElfDesk` vs. `OrcDesk` live audit artifacts, and critical `gemini-composite-v2` production warnings. |
 | [`starter_template/control_plane.py`](./starter_template/control_plane.py) | 🧩 Python Template | Drop-in, framework-agnostic Control Plane skeleton (`Pydantic v2` + pure FSM + Tool Masking + Prefix-Cache-safe `turn_context`). |
 | [`starter_template/test_control_plane.py`](./starter_template/test_control_plane.py) | ✅ Unit Test Suite | Ready-to-run `pytest` suite verifying DAG transitions, explicit/implicit circuit breakers, SIP boolean coercion, and terminal state enforcement. |
 
