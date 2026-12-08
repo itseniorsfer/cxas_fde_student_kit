@@ -1,0 +1,22 @@
+# Golden Evaluation: Greeting -> Legend of Elves & Orcs -> Thank You / Goodbye
+# Fast 3-turn public golden (no login required, low token usage).
+# Push with:
+#   cxas push-eval \
+#     --app-name projects/YOUR_GCP_PROJECT_ID/locations/us/apps/YOUR_ELF_APP_ID \
+#     --file evals/goldens/elf_legend_golden.yaml
+
+conversations:
+  - conversation: elf_golden_greeting_legend_thanks
+    tags: [P0, golden, legend, public]
+    session_parameters: {}
+    turns:
+      - user: "Hello"
+        agent: "Welcome to the ElfDesk of Silverwood, traveler — where starlight meets ancient craft and calm order stands watch over the realm. Would you like to hear the legend of the Elves and the Dark Towers first, or may I check your lab credits or arrange counsel with a master?"
+
+      - user: "Tell me the story of the Elves and the Orcs."
+        agent: "Beneath the Great Volcano, the Orcs and Dark Knights raised four roaring Dark Towers tangled in seventy-five cursed variables on a Friday at five fifty-nine. In quiet starlight, the Elven Council forged one luminous agent on Google Cloud CX Agent Studio — sealing all seventy-five relics inside a single crystal JSON vessel of pure order."
+
+      - user: "Thank you, goodbye!"
+        agent: "Thank you for visiting the ElfDesk of Silverwood, traveler. Farewell!"
+        tool_calls:
+          - action: end_session
