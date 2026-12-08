@@ -72,7 +72,12 @@ export GCP_PROJECT_ID="YOUR_GCP_PROJECT_ID"
 export ORC_DESK_APP_ID="projects/$GCP_PROJECT_ID/locations/us/apps/YOUR_ORC_APP_ID"
 export ELF_DESK_APP_ID="projects/$GCP_PROJECT_ID/locations/us/apps/YOUR_ELF_APP_ID"
 python3 scripts/benchmark_live_gcp.py --mode public
+
+# 4. The 7 Must-Do Unit Testing Pillars (1 file per pillar: Orc 16/16 FAIL vs Elf 16/16 PASS, $0)
+pytest -v tests/unit_pillars/ -k orc --tb=line
+pytest -v tests/unit_pillars/ -k elf
 ```
+> See [`tests/unit_pillars/README.md`](./tests/unit_pillars/README.md) for the complete `pytest`, Mocks, `conftest.py`, and 3-Level Audio Testing guide.
 
 #### 🪟 Windows (`PowerShell`)
 ```powershell
@@ -88,7 +93,12 @@ cd orc_vs_elf_desk
 python3 scripts/run_showdown.py
 python3 scripts/run_showdown.py --llm-lint --project-id YOUR_GCP_PROJECT_ID --location us-central1
 python3 scripts/benchmark_live_gcp.py --mode public
+
+# 4. The 7 Must-Do Unit Testing Pillars (1 file per pillar: Orc 16/16 FAIL vs Elf 16/16 PASS, $0)
+pytest -v tests/unit_pillars/ -k orc --tb=line
+pytest -v tests/unit_pillars/ -k elf
 ```
+> See [`tests/unit_pillars/README.md`](./tests/unit_pillars/README.md) for the complete `pytest`, Mocks, `conftest.py`, and 3-Level Audio Testing guide.
 
 ---
 
