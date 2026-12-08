@@ -20,6 +20,9 @@ def after_model_callback(
         if spoken and str(spoken).strip():
             has_speech = True
 
-    if has_end and not has_speech and "Part" in globals():
-        parts.insert(0, Part.from_text(text="May the starlight of Silverwood guide your path, traveler. Farewell from the ElfDesk!"))
+    if has_end and not has_speech and "Part" in globals() and "LlmResponse" in globals():
+        farewell = Part.from_text(
+            text="May the starlight of Silverwood guide your path, traveler. Farewell from the ElfDesk!"
+        )
+        return LlmResponse.from_parts(parts=[farewell, *parts])
     return None
