@@ -187,3 +187,99 @@ start reports\audio_eval_elf\combined_report.html     # Windows
 | `no_long_pauses: SKIP` | No full-session GCS recording available | Enable `evaluationAudioRecordingConfig.gcsBucket` on the app and pass `--enriched-report --recordings-bucket gs://...`. |
 | `install cxas-scrapi[audio-metrics]` warning | Optional DSP packages missing | Run `pip install "cxas-scrapi[audio-metrics]"` (multimodal Gemini checks still run without it). |
 | `429 RESOURCE_EXHAUSTED` | Quota limits on parallel runs | Use `--runs 1 --sim-parallel 1` and `--filter-names <case>`. |
+
+---
+
+## 9. How to Generate a Multi-Report Comparison Suite (Text vs. Call Center vs. Traffic)
+
+To properly benchmark an agent, generate **3 separate HTML reports** into separate folders so you can open them side-by-side in browser tabs:
+
+```bash
+cd orc_vs_elf_desk
+
+# Report 1 — Fast Text Baseline (Goldens + Simulations)
+mkdir -p reports/text_eval_elf
+cxas evals report --run \
+  --app-name "$APP_NAME" \
+  --simulation-dir evals/simulations \
+  --modality text \
+  --runs 1 --sim-parallel 1 \
+  --output-dir reports/text_eval_elf
+
+# Report 2 — Audio with Call Center Noise (LOW) + Naturalness & Audio Analysis
+mkdir -p reports/audio_eval_elf
+cxas evals report --run \
+  --app-name "$APP_NAME" \
+  --simulation-dir evals/simulations \
+  --filter-tags audio \
+  --modality audio \
+  --bg-noise-file call_center --bg-noise-level LOW \
+  --sim-user-voices en-US-Journey-D \
+  --audio-analysis --naturalness --capture-agent-audio --skip-playback-wait \
+  --runs 1 --sim-parallel 1 \
+  --output-dir reports/audio_eval_elf
+
+# Report 3 — Audio with Heavy Traffic Noise (MEDIUM) + Enriched HTML Report (GCS recordings)
+mkdir -p reports/audio_eval_elf_traffic
+cxas evals report --run \
+  --app-name "$APP_NAME" \
+  --simulation-dir evals/simulations \
+  --filter-tags audio \
+  --modality audio \
+  --bg-noise-file traffic --bg-noise-level MEDIUM \
+  --sim-user-voices en-US-Journey-F \
+  --audio-analysis --naturalness --capture-agent-audio \
+  --enriched-report --recordings-bucket gs://YOUR_EVAL_AUDIO_BUCKET \
+  --skip-playback-wait --runs 1 --sim-parallel 1 \
+  --output-dir reports/audio_eval_elf_traffic
+
+# Open all 3 reports side-by-side (macOS)
+open reports/text_eval_elf/combined_report.html \
+     reports/audio_eval_elf/combined_report.html \
+     reports/audio_eval_elf_traffic/combined_report.html
+```
+
+> **Want to inspect real reports without spending GCP quota?** Open the 4 sanitized sample reports included in [`orc_vs_elf_desk/sample_reports/`](../../orc_vs_elf_desk/sample_reports/):
+> - `01_text_goldens_and_sims_report.html`
+> - `02_audio_call_center_low_report.html`
+> - `03_audio_traffic_medium_report.html`
+> - `04_audio_traffic_medium_enriched_report.html`
+
+---
+
+## 10. Handling Hallucination False Positives on Prompt-Embedded Lore
+
+In Google Cloud CES, the built-in hallucination autorater checks agent statements strictly against **Tool outputs and Data Stores** — **not** against creative lore or static FAQs written inside `instruction.txt`.  
+If your agent answers static prompt knowledge (like the *Elves & Dark Towers* legend) without calling a tool, CES may flag a **false positive hallucination**.
+
+Fix this via `EvaluationMetricsThresholds` (either in `app.json` or via `scripts/setup_console_evals.py --disable-hallucination`):
+- `hallucination_metric_behavior = DISABLED`
+- `golden_hallucination_metric_behavior = DISABLED`
+- `scenario_hallucination_metric_behavior = DISABLED`
+
+*(Keep hallucination checks `ENABLED` for production RAG / Data Store / transactional agents where every factual claim must come from tools).*
+
+---
+
+## 11. Console vs. CLI Feature Map + One-Click Console Bootstrap
+
+### What Lives in CX Agent Studio Console vs. `cxas-scrapi` CLI
+
+| Capability | CX Agent Studio Console UI | `cxas evals report` CLI |
+| :--- | :--- | :--- |
+| Audio Channel (`AUDIO`) & GCS Recording | **Settings → Logging** + **Run → Audio** | `--modality audio` + `--recordings-bucket` |
+| Caller Voice & Background Noise | **Evaluations → Personas → Speech Config** (`CALL_CENTER`, `TRAFFIC`, `KIDS_NOISE`, `CAFE`) | `--sim-user-voices`, `--bg-noise-file` (13 presets), `--bg-noise-level`, `--bg-noise-snr`, `--burst-noise-files` |
+| Golden Rigidity vs. Flexibility | `ComparisonType`: **`EQUALS`** (strict), **`CONTAINS`** (keyword), **`SEMANTIC_SIMILARITY`** (LLM judge) | `evals/goldens/*.yaml` + `$matchType: "regex"` in `tool_tests` / `pytest` |
+| Simulation Expectations | **`EvaluationExpectation` (`llm_criteria`)** + `TASK_SATISFIED` + `USER_GOAL_SATISFIED` | `expectations:` list in YAML |
+| Naturalness (`1–5`) & Multimodal Audio Audit | Not native in Console UI | `--naturalness`, `--audio-analysis`, `--capture-agent-audio`, `--enriched-report` |
+
+### Bootstrap Everything in Your GCP Console in One Command
+Run [`orc_vs_elf_desk/scripts/setup_console_evals.py`](../../orc_vs_elf_desk/scripts/setup_console_evals.py) to create all **3 contrasting Personas** (`Calm & Methodical / CALL_CENTER`, `Impatient Executive / TRAFFIC`, `Curious & Distracted / KIDS_NOISE`), attach real **`EvaluationExpectation`** objects to both audio simulations, disable lore hallucination false positives, and create all **3 comparison Goldens** (`EQUALS`, `CONTAINS`, `SEMANTIC_SIMILARITY`) inside **`ElfDesk Golden Legend Set`**:
+
+```bash
+cd orc_vs_elf_desk
+python3 scripts/setup_console_evals.py \
+  --app-name projects/YOUR_GCP_PROJECT_ID/locations/us/apps/YOUR_ELF_APP_ID \
+  --bucket gs://YOUR_EVAL_AUDIO_BUCKET \
+  --disable-hallucination
+```

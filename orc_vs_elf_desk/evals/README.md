@@ -67,15 +67,22 @@ Generates an interactive HTML report at `reports/audio_eval_elf/combined_report.
 
 > **Optional DSP Signal Metrics (SNR / voice-drift):** install `pip install "cxas-scrapi[audio-metrics]"` to populate signal-level acoustic measurements alongside Gemini multimodal audio analysis.
 
-### 4. Upload the Evaluations to CX Agent Studio Console (`Evaluations` Tab)
-Use [`../scripts/push_audio_evals.py`](../scripts/push_audio_evals.py), which creates both Scenario evaluations and groups them into an **Evaluation Dataset** (`ElfDesk Audio Smoke Set`) via the official `google.cloud.ces_v1beta.EvaluationServiceClient` API:
+### 4. One-Click Console Setup (3 Personas + `EvaluationExpectation` + `EQUALS`/`CONTAINS`/`SEMANTIC` Goldens)
+Use [`../scripts/setup_console_evals.py`](../scripts/setup_console_evals.py) to configure your GCP Console with:
+- **3 contrasting Audio Personas** (`Calm & Methodical / CALL_CENTER`, `Impatient Executive / TRAFFIC`, `Curious & Distracted / KIDS_NOISE`),
+- **GCS audio recording bucket** + optional **`--disable-hallucination`** (prevents false positives on prompt-embedded lore),
+- Both simulations with real **`EvaluationExpectation` (`llm_criteria`)** + `TASK_SATISFIED` + `USER_GOAL_SATISFIED` inside **`ElfDesk Audio Smoke Set`**, and
+- **3 Rigidity-vs-Flexibility Goldens** (`EQUALS`, `CONTAINS`, `SEMANTIC_SIMILARITY`) inside **`ElfDesk Golden Legend Set`**:
 
 ```bash
-python3 scripts/push_audio_evals.py \
-  --app-name projects/$GCP_PROJECT_ID/locations/us/apps/$ELF_APP_ID \
-  --file evals/simulations/elf_audio_smoke.yaml \
-  --dataset-name "ElfDesk Audio Smoke Set"
+python3 scripts/setup_console_evals.py \
+  --app-name projects/YOUR_GCP_PROJECT_ID/locations/us/apps/YOUR_ELF_APP_ID \
+  --bucket gs://YOUR_EVAL_AUDIO_BUCKET \
+  --disable-hallucination
 ```
+
+### 5. Inspect Pre-Generated Sample Reports Offline (`$0`)
+Browse the 4 sanitized HTML reports in [`../sample_reports/`](../sample_reports/) (Text Baseline, Audio `call_center` LOW, Audio `traffic` MEDIUM, and Enriched HTML), or follow the complete walkthrough in [`../../additional_resources/guides/local_audio_simulations_guide.md`](../../additional_resources/guides/local_audio_simulations_guide.md).
 
 > **Two Important Platform Notes:**
 > 1. **Why `push_audio_evals.py` instead of `cxas push-eval`?** In `cxas-scrapi 1.11.0`, `cxas push-eval` on Milestone/Simulation YAML (`evals:`) can fail on the REST endpoint with `Field 'source': source must be specified`. Calling `ces_v1beta.EvaluationServiceClient.create_evaluation()` + `create_evaluation_dataset()` avoids that bug cleanly.
