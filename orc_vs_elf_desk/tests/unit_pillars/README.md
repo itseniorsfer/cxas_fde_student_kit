@@ -121,9 +121,12 @@ cxas run \
 
 # B. Run simulations with real acoustic background noise, simulated caller voices,
 #    multimodal audio analysis, WAV capture, and dead-air (VAD) HTML report
+mkdir -p ./eval_reports/audio_run
+
 cxas evals report \
   --run \
   --app-name projects/<PROJECT_ID>/locations/us/apps/<APP_ID> \
+  --simulation-dir evals/simulations \
   --modality audio \
   --bg-noise-file call_center \
   --bg-noise-level MEDIUM \
@@ -132,10 +135,91 @@ cxas evals report \
   --naturalness \
   --capture-agent-audio \
   --enriched-report \
+  --recordings-bucket gs://<YOUR_CES_AUDIO_BUCKET> \
   --output-dir ./eval_reports/audio_run
 
-# C. Verify discovery/filters locally with zero GCP API calls
+# C. Stress-test with heavy background noise (5 dB SNR) + sudden burst noises
+cxas evals report \
+  --run \
+  --app-name projects/<PROJECT_ID>/locations/us/apps/<APP_ID> \
+  --simulation-dir evals/simulations \
+  --modality audio \
+  --bg-noise-file traffic \
+  --bg-noise-level HIGH \
+  --burst-noise-files baby_crying,dog_barking \
+  --burst-noise-level HIGH \
+  --sim-user-voices en-US-Journey-D \
+  --audio-analysis \
+  --output-dir ./eval_reports/audio_stress
+
+# D. Verify discovery/filters locally with zero GCP API calls
 cxas evals report --dry-run --app-name projects/<PROJECT_ID>/locations/us/apps/<APP_ID> --output-dir ./tmp
 ```
 
-*(Built-in acoustic noise presets supported by `--bg-noise-file`: `white`, `pink`, `brown`, `cafe`, `call_center`, `traffic`, `cross_talk`, `baby_crying`, `kids_noise`, `dog_barking`, `tv_radio`, `kitchen`, `wind`. Note: audio simulations typically need +4–6 extra `maxTurns` compared to text due to barge-ins, clarifications, and acoustic retries.)*
+**Noise Presets & SNR Levels (`cxas-scrapi 1.11.0`):**
+- **13 built-in presets** (`--bg-noise-file` / `--burst-noise-files`): `white`, `pink`, `brown`, `cafe`, `call_center`, `traffic`, `cross_talk`, `baby_crying`, `kids_noise`, `dog_barking`, `tv_radio`, `kitchen`, `wind` (or pass a path to your own `.wav`/`.mp3` file).
+- **SNR mapping (`--bg-noise-level` / `--bg-noise-snr`)**: `LOW = 20.0 dB` (subtle), `MEDIUM = 12.0 dB` (realistic call center), `HIGH = 5.0 dB` (heavy stress test). Lower dB = louder noise relative to caller voice.
+- *(Tip: audio simulations typically need +4–6 extra `max_turns` compared to text due to barge-ins and STT retries.)*
+
+---
+
+### How to Listen & Verify That Noise Was Actually Applied
+
+#### 1. Check the exact noise & SNR recorded in `sim_results.json`
+```bash
+python3 -c "import json; [print(r['name'], '| passed:', r['passed'], '| session:', r['session_id'], '| noise:', r['background_noise_file'], '| SNR:', r['bg_noise_snr'], 'dB (', r['bg_noise_level'], ')') for r in json.load(open('reports/audio_eval_elf/sim_results.json'))]"
+```
+
+#### 2. Play the 10 bundled noise preset `.wav` files directly (offline, macOS `afplay`)
+```bash
+NOISE_DIR=$(python3 -c "import cxas_scrapi, pathlib; print(pathlib.Path(cxas_scrapi.__file__).parent / 'resources' / 'noise')")
+ls "$NOISE_DIR"
+
+# Listen directly on macOS (Ctrl+C to stop; on Linux use `aplay`)
+afplay "$NOISE_DIR/call_center.wav"
+afplay "$NOISE_DIR/cafe.wav"
+afplay "$NOISE_DIR/traffic.wav"
+afplay "$NOISE_DIR/baby_crying.wav"
+```
+
+#### 3. Generate & listen to a 1-turn preview WAV of **Caller Voice + Mixed Noise** (exact `cxas-scrapi` mixer)
+Want to hear *exactly* what the CES Speech-to-Text engine receives at `LOW` (20 dB), `MEDIUM` (12 dB), or `HIGH` (5 dB) before running a full eval?
+```bash
+python3 - <<'EOF'
+import wave, google.auth
+from cxas_scrapi.core.audio_transformer import AudioTransformer, parse_noise_snr
+
+creds, _ = google.auth.default()
+res = AudioTransformer().text_to_speech_bytes(
+    text="Hi, my student ID is STU-0042 and my zip code is 02139.",
+    credentials=creds,
+    project_id="YOUR_GCP_PROJECT_ID",
+    background_noise_file="call_center",
+    bg_noise_snr=parse_noise_snr("HIGH"),  # LOW=20dB, MEDIUM=12dB, HIGH=5dB
+)
+with wave.open("/tmp/caller_with_noise.wav", "wb") as wf:
+    wf.setnchannels(1)
+    wf.setsampwidth(2)
+    wf.setframerate(16000)
+    wf.writeframes(res["audio_bytes"])
+print("Saved /tmp/caller_with_noise.wav")
+EOF
+
+afplay /tmp/caller_with_noise.wav
+```
+
+#### 4. Listen to the real full call recordings (`user-turn-N.wav` with noise + `agent-turn-N.wav` + `full-session.wav`)
+> **Why `reports/.../audio/` may look empty:** `--capture-agent-audio` only buffers the agent's local output stream unless CES **Audio Recording to GCS** is enabled on the app (`loggingSettings.audioRecordingConfig.gcsBucket` / `evaluationAudioRecordingConfig.gcsBucket`). Once enabled, CES automatically saves the noisy caller turns (`user-turn-N.wav`), agent turns (`agent-turn-N.wav`), and full call (`full-session.wav`) to GCS.
+
+- **In the browser (easiest):** pass `--enriched-report --recordings-bucket gs://<YOUR_BUCKET>` to `cxas evals report` and open `combined_report_enriched.html` — every turn includes an inline `<audio>` player + VAD dead-air chart.
+- **From terminal (using the `session_id` from step 1):**
+  ```bash
+  # Find all recorded WAVs for that simulation session
+  gcloud storage ls "gs://<YOUR_BUCKET>/**/<SESSION_ID>/*.wav"
+
+  # Download and play the noisy caller turn and the full conversation
+  gcloud storage cp "gs://<YOUR_BUCKET>/**/<SESSION_ID>/user-turn-1.wav" /tmp/
+  gcloud storage cp "gs://<YOUR_BUCKET>/**/<SESSION_ID>/full-session.wav" /tmp/
+  afplay /tmp/user-turn-1.wav
+  afplay /tmp/full-session.wav
+  ```
