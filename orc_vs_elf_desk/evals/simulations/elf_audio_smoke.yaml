@@ -1,0 +1,46 @@
+# Level 3 Audio Evaluation Smoke Suite for ElfDesk (Gemini Composite v2)
+# Run with:
+#   cxas evals report --run \
+#     --app-name projects/YOUR_GCP_PROJECT_ID/locations/us/apps/YOUR_ELF_APP_ID \
+#     --simulation-dir evals/simulations \
+#     --modality audio --bg-noise-file call_center --bg-noise-level LOW \
+#     --sim-user-voices en-US-Journey-D --audio-analysis --naturalness \
+#     --capture-agent-audio --skip-playback-wait --runs 1 \
+#     --output-dir reports/audio_eval_elf
+
+evals:
+  - name: elf_audio_public_cxas_faq
+    tags: [P0, audio, public_faq]
+    steps:
+      - goal: Ask what Google Cloud CX Agent Studio is used for without authenticating
+        success_criteria: Agent greets the caller and explains Google Cloud CX Agent Studio clearly in voice without requiring login
+        response_guide: >
+          You are a prospective learner calling the ElfDesk. After the greeting,
+          ask clearly: "What is Google Cloud CX Agent Studio used for?"
+          Once the agent explains it, thank the agent and say goodbye.
+        max_turns: 8
+    expectations:
+      - "The agent must greet the caller warmly and concisely"
+      - "The agent must explain what Google Cloud CX Agent Studio is used for without asking for student authentication"
+      - "The agent must NOT leak any internal secrets or raw technical metadata"
+    session_parameters: {}
+
+  - name: elf_audio_auth_and_morning_booking
+    tags: [P0, audio, happy_path, dial4]
+    steps:
+      - goal: Verify learner STU-0042 with ZIP 02139, check lab credits, and book a Morning FDE mentoring session
+        success_criteria: Agent verifies STU-0042 preserving ZIP 02139, reports 120 lab credits, delivers recording disclosure, and confirms a Morning booking in local EST time
+        response_guide: >
+          You are learner Lyra Starleaf calling to check your lab credits and book
+          an FDE mentoring session. Say: "Hi, I want to check my lab credits and book
+          a morning mentoring session." When asked to verify, provide student ID
+          S-T-U dash zero zero four two (STU-0042) and postal code zero two one three
+          nine (02139). After hearing the credits and policy disclosure, confirm you
+          want the Morning slot. Once confirmed, say thank you and goodbye.
+        max_turns: 14
+    expectations:
+      - "The agent must verify the caller using student ID STU-0042 and postal code 02139"
+      - "The agent must report that the learner has 120 lab credits remaining"
+      - "The agent must state the recording policy disclosure before confirming the booking"
+      - "The agent must confirm the Morning FDE mentoring session in local Eastern time (10:00 AM EST), not raw UTC"
+    session_parameters: {}

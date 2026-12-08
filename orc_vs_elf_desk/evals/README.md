@@ -1,0 +1,82 @@
+# 🎙️ 3-Level Audio Testing & Live Console Evaluations (`ElfDesk`)
+
+This folder contains the **Level 3 Audio Simulation Suite** ([`simulations/elf_audio_smoke.yaml`](./simulations/elf_audio_smoke.yaml)) and the end-to-end audio testing workflow verified against **`ElfDesk` (`gemini-composite-v2`)**.
+
+---
+
+## 📊 Verified 3-Level Audio Test Results (`ElfDesk`)
+
+| Level | Tooling & Cost | Measured Result | Key Engineering Insight |
+| :--- | :--- | :--- | :--- |
+| **Level 1 — Local Audio-Safe Unit Tests** | `pytest` (`$0`, `0.07s`, offline) | **🟢 4/4 PASSED** (`16/16` full pillar suite) | Verifies `part.text=None` + `transcript` (`text_or_transcript()`), `C012` explicit `LlmResponse` return, 0-token greeting, and Dial Level 4 (`disable_barge_in=True`). |
+| **Level 2 — Static Voice Audit** | `cxas lint` + `audit_agent.py` (`$0`, offline) | **`cxas lint`: 🟢 0 errors**<br>**Voice Optimizer:** `CV216` (no `global_instruction.txt`), `CV204` (legacy voice `elfion`), `T014` (3 tools missing pacing phrases) | Predicts voice naturalness & dead-air risks **before** spending any GCP quota. |
+| **Level 3 — Live Audio Eval in GCP** | `cxas evals report --modality audio` + `call_center` (`LOW`) + `en-US-Journey-D` | **🟢 2/2 PASS (`7/7` expectations)**<br>• `elf_audio_public_cxas_faq`: **3/3**, Naturalness **`3.73/5`**<br>• `elf_audio_auth_and_morning_booking`: **4/4**, Naturalness **`2.75/5`** | **100% functional pass under real call-center noise** (`STU-0042` + ZIP `02139` by voice, real barge-in, `10:00 AM EST`) — and **experimentally confirmed Level 2's prediction**: adding 3 tool calls without `T014` pacing dropped naturalness from `3.73/5` → `2.75/5`. |
+
+---
+
+## 🚀 Step-by-Step Commands
+
+### 1. Run Level 1 & Level 2 Locally (`$0`)
+```bash
+cd orc_vs_elf_desk
+
+# Level 1: Audio-safe & Dial Level 4 unit tests
+pytest -v tests/unit_pillars/test_pilar_02_audio_safety.py \
+          tests/unit_pillars/test_pilar_07_compliance_dial4.py -k elf
+
+# Level 2A: Static linter
+cxas lint --app-dir elf_desk
+
+# Level 2B: Gemini Composite v2 Voice Optimizer audit
+python .agents/skills/cxas-composite-voice-agent-optimizer/scripts/audit_agent.py \
+  --workspace elf_desk --report
+```
+
+### 2. Validate Level 3 Simulation YAML Locally (`--dry-run`, `$0`)
+```bash
+cxas evals report \
+  --dry-run \
+  --app-name projects/$GCP_PROJECT_ID/locations/us/apps/$ELF_APP_ID \
+  --simulation-dir evals/simulations \
+  --modality audio \
+  --output-dir reports/audio_eval_elf
+```
+
+### 3. Run Level 3 Live Audio Evaluation with Acoustic Noise + HTML Report
+```bash
+mkdir -p reports/audio_eval_elf
+
+cxas evals report \
+  --run \
+  --app-name projects/$GCP_PROJECT_ID/locations/us/apps/$ELF_APP_ID \
+  --simulation-dir evals/simulations \
+  --modality audio \
+  --bg-noise-file call_center \
+  --bg-noise-level LOW \
+  --sim-user-voices en-US-Journey-D \
+  --audio-analysis \
+  --naturalness \
+  --capture-agent-audio \
+  --skip-playback-wait \
+  --runs 1 \
+  --sim-parallel 1 \
+  --output-dir reports/audio_eval_elf
+```
+
+Generates an interactive HTML report at `reports/audio_eval_elf/combined_report.html` (with per-turn transcripts, expectations, and multimodal naturalness scores) plus `sim_results.json`.
+
+> **Optional DSP Signal Metrics (SNR / voice-drift):** install `pip install "cxas-scrapi[audio-metrics]"` to populate signal-level acoustic measurements alongside Gemini multimodal audio analysis.
+
+### 4. Upload the Evaluations to CX Agent Studio Console (`Evaluations` Tab)
+Use [`../scripts/push_audio_evals.py`](../scripts/push_audio_evals.py), which creates both Scenario evaluations and groups them into an **Evaluation Dataset** (`ElfDesk Audio Smoke Set`) via the official `google.cloud.ces_v1beta.EvaluationServiceClient` API:
+
+```bash
+python3 scripts/push_audio_evals.py \
+  --app-name projects/$GCP_PROJECT_ID/locations/us/apps/$ELF_APP_ID \
+  --file evals/simulations/elf_audio_smoke.yaml \
+  --dataset-name "ElfDesk Audio Smoke Set"
+```
+
+> **Two Important Platform Notes:**
+> 1. **Why `push_audio_evals.py` instead of `cxas push-eval`?** In `cxas-scrapi 1.11.0`, `cxas push-eval` on Milestone/Simulation YAML (`evals:`) can fail on the REST endpoint with `Field 'source': source must be specified`. Calling `ces_v1beta.EvaluationServiceClient.create_evaluation()` + `create_evaluation_dataset()` avoids that bug cleanly.
+> 2. **Running Audio Mode directly from the GCP Console UI:** Before clicking **Run → Audio** inside CX Agent Studio Console, configure a GCS bucket accessible by your CES service agent under **Settings → Logging → Evaluation Audio Recording** (otherwise Console audio runs return HTTP 400; text runs work immediately without a bucket).

@@ -77,7 +77,7 @@ python3 scripts/benchmark_live_gcp.py --mode public
 pytest -v tests/unit_pillars/ -k orc --tb=line
 pytest -v tests/unit_pillars/ -k elf
 ```
-> See [`tests/unit_pillars/README.md`](./tests/unit_pillars/README.md) for the complete `pytest`, Mocks, `conftest.py`, and 3-Level Audio Testing guide.
+> See [`tests/unit_pillars/README.md`](./tests/unit_pillars/README.md) for the complete `pytest`, Mocks, `conftest.py`, and 3-Level Audio Testing guide, and [`evals/README.md`](./evals/README.md) for Level 3 Live Audio Simulations (`call_center` noise + Console upload via [`scripts/push_audio_evals.py`](./scripts/push_audio_evals.py)).
 
 #### 🪟 Windows (`PowerShell`)
 ```powershell
@@ -98,7 +98,7 @@ python3 scripts/benchmark_live_gcp.py --mode public
 pytest -v tests/unit_pillars/ -k orc --tb=line
 pytest -v tests/unit_pillars/ -k elf
 ```
-> See [`tests/unit_pillars/README.md`](./tests/unit_pillars/README.md) for the complete `pytest`, Mocks, `conftest.py`, and 3-Level Audio Testing guide.
+> See [`tests/unit_pillars/README.md`](./tests/unit_pillars/README.md) for the complete `pytest`, Mocks, `conftest.py`, and 3-Level Audio Testing guide, and [`evals/README.md`](./evals/README.md) for Level 3 Live Audio Simulations (`call_center` noise + Console upload via [`scripts/push_audio_evals.py`](./scripts/push_audio_evals.py)).
 
 ---
 
