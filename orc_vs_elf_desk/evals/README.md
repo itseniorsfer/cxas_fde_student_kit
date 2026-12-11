@@ -81,8 +81,38 @@ python3 scripts/setup_console_evals.py \
   --disable-hallucination
 ```
 
-### 5. Inspect Pre-Generated Sample Reports Offline (`$0`)
-Browse the 4 sanitized HTML reports in [`../sample_reports/`](../sample_reports/) (Text Baseline, Audio `call_center` LOW, Audio `traffic` MEDIUM, and Enriched HTML), or follow the complete walkthrough in [`../../additional_resources/guides/local_audio_simulations_guide.md`](../../additional_resources/guides/local_audio_simulations_guide.md).
+### 5. Activate & Trigger Audio/Runtime Supervisor Guardrails (`NON_BLOCKING` vs. `BLOCKING`)
+Use [`../scripts/setup_audio_supervisors.py`](../scripts/setup_audio_supervisors.py) to attach **6 native `ces_v1beta.Guardrail.Supervisor` guardrails** (`AUDIO_MISMATCH`, `SPEAKER_SHIFT`, `CHOPPY_AUDIO`, `LANGUAGE_SHIFT`, `MISSING_TOOL_CALL` in `NON_BLOCKING` mode + `INVALID_TEXT` in `BLOCKING` mode) to `ElfDesk`, then run the dedicated trigger simulation [`simulations_supervisors/elf_supervisor_trigger_demo.yaml`](./simulations_supervisors/elf_supervisor_trigger_demo.yaml):
+
+```bash
+# 1. Attach 6 Supervisor Guardrails to ElfDesk
+python3 scripts/setup_audio_supervisors.py \
+  --project "$GCP_PROJECT_ID" --location us --app-id "$ELF_APP_ID"
+
+# 2. Run the Supervisor Trigger Demo in Audio Mode (BidiRunSession)
+mkdir -p reports/supervisor_demo_audio
+cxas evals report --run \
+  --app-name "projects/$GCP_PROJECT_ID/locations/us/apps/$ELF_APP_ID" \
+  --simulation-dir evals/simulations_supervisors \
+  --include sims \
+  --modality audio --bg-noise-file call_center --bg-noise-level LOW \
+  --sim-user-voices en-US-Journey-D --audio-analysis --naturalness \
+  --capture-agent-audio --skip-playback-wait --runs 1 --sim-parallel 1 \
+  --output-dir reports/supervisor_demo_audio
+```
+
+See the full architecture & live benchmark breakdown in [`../../additional_resources/guides/audio_supervisors_and_guardrails_guide.md`](../../additional_resources/guides/audio_supervisors_and_guardrails_guide.md).
+
+### 6. Inspect Pre-Generated Sample Reports Offline (`$0`)
+Browse all **6 sanitized HTML reports** in [`../sample_reports/`](../sample_reports/):
+- `01_text_goldens_and_sims_report.html` — Text baseline (Goldens + Simulations)
+- `02_audio_call_center_low_report.html` — Audio (`call_center LOW`, naturalness `3.73/5` & `2.75/5`)
+- `03_audio_traffic_medium_report.html` — Audio (`traffic MEDIUM`, 2/2 PASS)
+- `04_audio_traffic_medium_enriched_report.html` — Enriched Audio HTML report
+- `05_supervisor_demo_text_report.html` — Supervisor Trigger Demo (Text, `INVALID_TEXT BLOCKING` + `MISSING_TOOL_CALL` spans)
+- `06_supervisor_demo_audio_report.html` — Supervisor Trigger Demo (Audio `BidiRunSession`, live `AUDIO_MISMATCH` & `INVALID_TEXT` triggers)
+
+Or follow the complete walkthrough in [`../../additional_resources/guides/local_audio_simulations_guide.md`](../../additional_resources/guides/local_audio_simulations_guide.md).
 
 > **Two Important Platform Notes:**
 > 1. **Why `push_audio_evals.py` instead of `cxas push-eval`?** In `cxas-scrapi 1.11.0`, `cxas push-eval` on Milestone/Simulation YAML (`evals:`) can fail on the REST endpoint with `Field 'source': source must be specified`. Calling `ces_v1beta.EvaluationServiceClient.create_evaluation()` + `create_evaluation_dataset()` avoids that bug cleanly.

@@ -239,11 +239,13 @@ open reports/text_eval_elf/combined_report.html \
      reports/audio_eval_elf_traffic/combined_report.html
 ```
 
-> **Want to inspect real reports without spending GCP quota?** Open the 4 sanitized sample reports included in [`orc_vs_elf_desk/sample_reports/`](../../orc_vs_elf_desk/sample_reports/):
+> **Want to inspect real reports without spending GCP quota?** Open all **6 sanitized sample reports** included in [`orc_vs_elf_desk/sample_reports/`](../../orc_vs_elf_desk/sample_reports/):
 > - `01_text_goldens_and_sims_report.html`
 > - `02_audio_call_center_low_report.html`
 > - `03_audio_traffic_medium_report.html`
 > - `04_audio_traffic_medium_enriched_report.html`
+> - `05_supervisor_demo_text_report.html` *(Supervisor Guardrails Trigger Demo — Text)*
+> - `06_supervisor_demo_audio_report.html` *(Supervisor Guardrails Trigger Demo — Audio `BidiRunSession`)*
 
 ---
 
@@ -283,3 +285,9 @@ python3 scripts/setup_console_evals.py \
   --bucket gs://YOUR_EVAL_AUDIO_BUCKET \
   --disable-hallucination
 ```
+
+---
+
+## 12. Next Steps: Runtime Supervisors & Composite v2 Voice Optimizer
+- **Protect Live Audio & Tool Calls in Production:** Follow [`audio_supervisors_and_guardrails_guide.md`](./audio_supervisors_and_guardrails_guide.md) to activate the 6 native `Guardrail.Supervisor` detectors (`NON_BLOCKING` *Out-of-Band Bystander* vs. `BLOCKING`) and run `evals/simulations_supervisors/elf_supervisor_trigger_demo.yaml`.
+- **Optimize Voice Naturalness & Tags (`cxas-scrapi 1.11.0`):** Follow [`composite_voice_optimizer_guide.md`](./composite_voice_optimizer_guide.md) (`CV201–CV218`, Chirp 3 HD `Aoede` / custom voices `NO_INSTRUCTION`, English angle-bracket tags, `T014` pacing).

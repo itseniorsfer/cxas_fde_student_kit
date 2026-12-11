@@ -11,7 +11,7 @@ Everything in this repository is **100% open, runnable locally with `pytest` (ze
 | Directory | What's Inside | Start Here |
 | :--- | :--- | :--- |
 | **`orc_vs_elf_desk/`** | ⚔️ **Showdown Lab (`OrcDesk` vs. `ElfDesk`)** — Side-by-side comparison of an anti-pattern multi-agent app (`4` noisy agents, `75` flat Protobuf variables, regex `C005`, secret leaks, hallucinated `0 credits`) vs. an **L400 production app** (`1` surgical agent, `5` variables + Pydantic v2 JSON container, `config.hide_tool()`, Dial Level 4 disclosure, Anti-IDOR Data Facade, Fail-Closed Tri-State). | [`orc_vs_elf_desk/README.md`](./orc_vs_elf_desk/README.md)<br>[`TALE_OF_TWO_DESKS.md`](./orc_vs_elf_desk/TALE_OF_TWO_DESKS.md) |
-| **`additional_resources/`** | 📚 **Additional Resources** — Practical English engineering guides, reusable starter templates (`control_plane.py` + `pytest`), checklists, and supplementary reference material curated for students. | [`additional_resources/README.md`](./additional_resources/README.md) |
+| **`additional_resources/`** | 📚 **Additional Resources** — Practical English engineering guides (**Control Plane 7-Step SOP**, **Composite v2 Voice Optimizer `1.11.0` (`CV201–CV218`)**, **Audio & Runtime Supervisors & Guardrails (`NON_BLOCKING` vs. `BLOCKING`)**, **94 `cxas lint` Rules**, **Local Audio Simulations**) plus reusable `control_plane.py` + `pytest` starter template. | [`additional_resources/README.md`](./additional_resources/README.md) |
 
 ---
 

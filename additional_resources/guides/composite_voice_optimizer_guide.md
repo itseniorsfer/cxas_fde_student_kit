@@ -1,7 +1,7 @@
 # Physical Reference: `cxas-composite-voice-agent-optimizer` — Controls, Skill, `ElfDesk` vs. `OrcDesk` Artifacts & `gemini-composite-v2` Warnings
 
 > **Pedagogical Purpose (Module 4 — Slides 127–130):**  
-> This reference documents the complete **23-point control checklist** and **7 automated rule codes** of Google Cloud's official **`cxas-composite-voice-agent-optimizer`** skill (`cxas-scrapi 1.9.1`), includes the **verbatim English `SKILL.md`**, compares **real side-by-side audit outputs from `ElfDesk` (Silverwood L400) vs. `OrcDesk` (Ashlands Chaos)**, and closes with **critical production warnings when targeting `gemini-composite-v2`**.
+> This reference documents both the **historical `cxas-scrapi 1.9.1` (V1) baseline** (`A007–T014` + verbatim V1 `SKILL.md` + `ElfDesk` vs. `OrcDesk` comparison) **and the official `cxas-scrapi 1.11.0` Native `gemini-composite-v2` Optimizer upgrade (Section 5)** — covering all **16 automated rules (`CV201–CV218`, `I015`, `V104`, `T014`)**, Chirp 3 HD `Aoede` / custom cloned voices (`NO_INSTRUCTION`), English angle-bracket tags & replacement map, conditional `Scope:`-guarded text normalization, and `--remediate` CLI flags.
 
 ---
 
@@ -79,8 +79,8 @@ PYTHONWARNINGS=ignore python3 .agents/skills/cxas-composite-voice-agent-optimize
 Set-Location orc_vs_elf_desk
 $env:PYTHONWARNINGS = "ignore"
 cxas init --target-dir .
-python .agents\skills\cxas-composite-voice-agent-optimizer\scriptsudit_agent.py --workspace=elf_desk --report
-python .agents\skills\cxas-composite-voice-agent-optimizer\scriptsudit_agent.py --workspace=orc_desk --report
+python .agents\skills\cxas-composite-voice-agent-optimizer\scripts\audit_agent.py --workspace=elf_desk --report
+python .agents\skills\cxas-composite-voice-agent-optimizer\scripts\audit_agent.py --workspace=orc_desk --report
 ```
 
 ### Full Verbatim `.agents/skills/cxas-composite-voice-agent-optimizer/SKILL.md`
@@ -557,7 +557,82 @@ ModelSettings          -> ['model', 'temperature']
 
 ---
 
+## 5. Official `cxas-scrapi 1.11.0` Upgrade — Native `gemini-composite-v2` Optimizer (`CV201–CV218`)
+
+> [!IMPORTANT]
+> Starting in **`cxas-scrapi 1.11.0`**, Google Cloud rebuilt `cxas-composite-voice-agent-optimizer` natively for **`gemini-composite-v2`**. The legacy V1 warning in Section 4 (`A007` / `--remediate` downgrading to `v1`) **no longer applies on `cxas-scrapi >= 1.11.0`**: `--remediate` now **upgrades** to `gemini-composite-v2`, **clears** Director's Notes, migrates all tags to English angle brackets (`<...>`), and enforces Chirp 3 HD (`Aoede`) or custom cloned voices (`NO_INSTRUCTION`).
+
+### 5.1 Complete Automated Rule Catalog (`cxas-scrapi 1.11.0` — 16 Rules)
+
+| Code | Priority | Automated Check (`scripts/audit_agent.py`) | Auto-Fixed by `--remediate`? |
+| :---: | :---: | :--- | :---: |
+| **`CV201`** | 🔴 P0 | Upgrades `modelSettings.model` to `"gemini-composite-v2"` in `app.json` and agent overrides *(never touches `temperature` or `speakingRate`)*. | ✅ Yes |
+| **`CV203`** | 🔴 P0 | Clears Director's Notes (`# Audio Profile`, `# The Scene`, `# Director's note`, `<agent_voice>`), feeling-word lists, and styles `> 25 words`. Prebuilt voices keep `""` or a `~12-word` speaker-identity profile (`≤ 25` words); custom cloned voices must be `""`. | ✅ Yes |
+| **`CV204`** | 🟡 P1 | Multi-language voice parity (`*-Chirp3-HD-*`, defaulting to `<locale>-Chirp3-HD-Aoede` via `--prebuilt-voice`) + `languageSettings.enableMultilingualSupport: true` when multiple locales exist. | ✅ Yes |
+| **`CV205`** | 🔴 P0 | Custom cloned voice integrity (`audioProcessingConfig.customVoiceSamples[]`): validates `gs://` URIs on both `voiceSampleGcsUri` and `consentAudioGcsUri`, enforces `"voiceInstructionMode": "NO_INSTRUCTION"`, strips transient `previewAudioContent` blobs. | ✅ Yes |
+| **`CV210`** | 🔴 P0 | Converts all `[tag]` square-bracket tags and translated non-English tags (`<pausa corta>`, `<empático>`, `<短暂停顿>`) to canonical English `<tag>` across instructions, tools, callbacks, JSON, YAML, and evals. | ✅ Yes |
+| **`CV211`** | 🔴 P0 | Replaces poorly performing tags (e.g., `<slow>` → `<prosody rate="65%">`, `<reassuring>` → `<empathetic>`, `<hope>` → `<warm>`, `<medium pause>` → `<short pause>`, `<clears throat>` → `<throat-clearing>`) and deletes `<neutral>`. | ✅ Yes |
+| **`CV212`** | 🟡 P1 | Flags unevaluated tags (`<seriousness>`, `<excited>`, `<uhm>`, `<celebratory>`) and likely bracket typos (`[clam]` → `<calm>`) for explicit engineer approval. | 🔎 Report / Ask |
+| **`CV213`** | 🔴 P0 | Removes closing audio tags (`</warm>`, `</prosody>`); rewrites `</prosody>` before continuing speech to `<prosody rate="100%">`. | ✅ Yes |
+| **`CV214`** | 🟢 P2 | Enforces tag placement & stack order: `<prosody rate="N%">` first in a stack; style/sound tags at sentence start; only `<short pause>` / `<long pause>` mid-sentence after punctuation. | ✅ Yes |
+| **`CV215`** | 🔴 P0 | Prompt hygiene & acoustic anti-collision checks: removes pasted Director's Notes / old square-bracket rules, bans `<sigh>`/`<exhales>` on farewell/transfer turns, bans `... <short pause>` double-pause stutters, bans ALL-CAPS right after `<exhales>`/`<sigh>`, and flags English accent words in non-English locales. | 🔎 Manual Guided |
+| **`CV216`** | 🔴 P0 | Verifies `global_instruction.txt` exists, is linked in `app.json` (`"globalInstruction"`), and includes `Affective_Delivery_and_Voice_Guidelines` (7 registers + Negative-Emotion Latch + angle-bracket rules). | 🔎 Manual Guided |
+| **`CV217`** | 🔴 P0 | **Conditional `Scope:`-guarded text normalization:** rely on runtime inline TTS normalization for `en-*`, `fr`/`fr-CA`, and `es`/`es-US` (**do not add generic readout blocks**). Any normalization block for unsupported locales (`es-MX`, `es-ES`, `de-DE`, `ja-JP`, `hi-IN`, etc.) or domain overrides (`Mbps`, `/IPA/`) **must** include a spoken-only `Scope:` guard so raw values stay intact in tool arguments. | 🔎 Manual Guided |
+| **`CV218`** | 🟢 P2 | Verifies `after_model_callback` `INLINE_TAG` regexes cover every Composite v2 tag used in prompts so tags are neither stripped nor corrupted. | 🔎 Manual Guided |
+| **`I015`** | 🔴 P0 | Prohibited platform XML tags (`<thought>`, `<reasoning>`, `<context>`, `<state_update>`, `<call_tool>`, `<voice_lock>`, `<Agent>`, `<Role>`, `<Persona>`) — never confused with audio tags (`<warm>`). | 🔎 Manual Guided |
+| **`V104`** | 🔴 P0 | Unregistered template variables referenced in instructions without being declared in `app.json.variableDeclarations`. | 🔎 Manual Guided |
+| **`T014`** | 🟢 P2 | Latency-sensitive tools missing pre-call conversational pacing directives in `tools/<name>/python_function/python_code.py` *(advisory — apply only to user-approved tools, never silent state/handoff tools)*. | 🔎 Approved Only |
+
+---
+
+### 5.2 Composite v2 Audio Tag Reference (`references/tag_reference.md`)
+
+- **Recommended Customer-Care Core (English keywords across ALL spoken languages):**
+  - *Emotion & Tone (sentence start, stackable):* `<empathetic>`, `<warm>`, `<calm>`, `<clear>`, `<positive>`, `<determination>`, `<interest>`, `<enthusiasm>`, `<relief>`
+  - *Paralinguistic (sentence start):* `<breath>`, `<sigh>`, `<sighs>`, `<laugh>`, `<chuckle>`, `<chuckles>`, `<exhales>`, `<gasp>`, `<throat-clearing>`, `<whispers>`, `<whispering>`
+  - *Speed & Prosody (`<prosody>` always first in stack; never `</prosody>`):* `<fast>`, `<faster>`, `<prosody rate="N%">`, return to baseline with `<prosody rate="100%">`
+  - *Pauses (mid-sentence after punctuation only):* `<short pause>`, `<long pause>`
+- **Key Replacement Map (`CV211`):**
+  - `happy` / `admiration` → `<positive>` | `hope` / `adoration` → `<warm>` | `reassuring` → `<empathetic>` | `curiosity` → `<interest>`
+  - `professional` → `<clear>` | `cautious` / `alarm` / `nervousness` → `<calm>` | `annoyance` / `aggression` → `<determination>`
+  - `slow` / `slower` → `<prosody rate="65%">` *(literal `<slow>` gets spoken aloud!)* | `medium pause` → `<short pause>` | `clears throat` → `<throat-clearing>` | `neutral` → *delete tag*
+- **Anti-Collision Rules (`CV215`):**
+  - Never stack `... <short pause>` (causes double-pause stutter).
+  - Never put `<sigh>`, `<sighs>`, or `<exhales>` on closing, escalation, or transfer turns (use `<calm><empathetic>`).
+  - Never place an ALL-CAPS stress word right after `<exhales>` or `<sigh>` (clips leading `"I"` / `"We"` or barks).
+  - Use 1–2 ALL-CAPS words per turn for natural emphasis in Latin scripts and `/IPA/` notation (`/niːv/`) for tricky names.
+
+---
+
+### 5.3 CLI Command Reference (`cxas-scrapi 1.11.0`)
+
+```bash
+S=.agents/skills/cxas-composite-voice-agent-optimizer/scripts/audit_agent.py
+
+# Mode 1 — Readiness assessment report (P0/P1/P2)
+uv run python3 $S --workspace=<app_dir> --report
+
+# Mode 2 — Preview & apply deterministic Composite v2 fixes (with backup)
+uv run python3 $S --workspace=<app_dir> --remediate --dry-run
+uv run python3 $S --workspace=<app_dir> --remediate --backup --prebuilt-voice Aoede
+
+# Optional: bind a custom cloned voice from customVoiceSamples[]
+uv run python3 $S --workspace=<app_dir> --remediate --bind-custom-voice auto
+
+# Verify clean gates (delete .bak files before cxas push!)
+uv run python3 $S --workspace=<app_dir> --lint-report
+uv run cxas lint --app-dir <app_dir>
+```
+
+### 5.4 Verified Live Benchmarks (`cxas-scrapi 1.11.0`)
+- **`ElfDesk` (Level 2 Static Audit → Level 3 Live Audio Proof):** `audit_agent.py` flagged `CV216` (no `global_instruction.txt`), `CV204` (legacy voice), and `T014` (3 tools missing pacing phrases). When we ran live audio evaluations (`call_center LOW`), **Level 3 empirically proved Level 2's prediction**: the 0-tool FAQ scenario scored **`3.73/5`** naturalness, while the 3-tool auth + booking scenario (without `T014` pacing) dropped to **`2.75/5`** due to dead air during tool calls.
+- **`Telco Voice Central Hardened` (Production Target):** Applying the Composite v2 controls (`en-US` + `es-US` voice parity, `enableMultilingualSupport: true`, `<short pause>`, cleared Director's Notes, `temperature: 1.0`, `CV216` global guidelines) achieved **`P0: 0, P1: 0`** (only advisory `P2 T014` on an intentionally silent state tool) and **`cxas lint` 0 errors / 0 warnings**.
+
+---
+
 ## Related Repository Files
+- [Audio & Runtime Supervisors & Guardrails Guide](./audio_supervisors_and_guardrails_guide.md)
+- [Local Audio Simulations Guide (`cxas evals report`)](./local_audio_simulations_guide.md)
 - [Control Plane Practical Guide (7-Step SOP)](./control_plane_practical_guide.md)
 - [ElfDesk Live Voice Optimizer Report](../../orc_vs_elf_desk/reports/elf_desk_voice_optimizer_report.md)
 - [OrcDesk vs. ElfDesk Showdown Lab](../../orc_vs_elf_desk/README.md)
